@@ -26,16 +26,16 @@ public class UrlController {
         }
 
         @GetMapping("/{code}")
-        public Map<String, String> getOriginalUrl(@PathVariable String code) {
+        public void redirectToOriginalUrl(@PathVariable String code,
+                                          jakarta.servlet.http.HttpServletResponse response) throws java.io.IOException {
             String originalUrl = links.get(code);
 
             if (originalUrl == null) {
-                return Map.of("error", "Link not found");
+                response.setStatus(404);
+                response.getWriter().write("Link not found");
+                return;
             }
 
-            return Map.of(
-                    "code", code,
-                    "originalUrl", originalUrl
-            );
+            response.sendRedirect(originalUrl);
         }
 }
