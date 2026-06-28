@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/links")
@@ -44,7 +45,13 @@ public class UrlController {
     }
 
     @GetMapping("/{code}/stats")
-    public Map<String, Object> getStats(@PathVariable String code) {
-        return urlService.getStats(code);
+    public ResponseEntity<Map<String, Object>> getStats(@PathVariable String code) {
+        Map<String, Object> stats = urlService.getStats(code);
+
+        if (stats.containsKey("error")) {
+            return ResponseEntity.status(404).body(stats);
+        }
+
+        return ResponseEntity.ok(stats);
     }
 }
