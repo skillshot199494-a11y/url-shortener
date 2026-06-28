@@ -30,7 +30,19 @@ public class UrlController {
                 );
             }
 
-            String code = UUID.randomUUID().toString().substring(0, 6);
+            String code;
+
+            if (request.customCode() == null || request.customCode().isBlank()) {
+                code = UUID.randomUUID().toString().substring(0, 6);
+            } else {
+                code = request.customCode();
+            }
+
+            if (links.containsKey(code)) {
+                return ResponseEntity.badRequest().body(
+                        Map.of("error", "Code already exists")
+                );
+            }
 
             links.put(code, originalUrl);
             clicks.put(code, 0);
