@@ -1,4 +1,4 @@
 package ru.kot9.urlshortener;
 
-public class CreateShortUrlRequest {
+public record CreateShortUrlRequest(String originalUrl) {
 }
