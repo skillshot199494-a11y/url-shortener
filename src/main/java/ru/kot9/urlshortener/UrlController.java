@@ -38,6 +38,13 @@ public class UrlController {
                 code = request.customCode();
             }
 
+            if (!code.matches("[a-zA-Z0-9_-]{3,20}")) {
+                return ResponseEntity.badRequest().body(
+                        Map.of("error", "Code must be 3-20 characters" +
+                                " and contain only letters, numbers, '-' or '_'")
+                );
+            }
+
             if (links.containsKey(code)) {
                 return ResponseEntity.badRequest().body(
                         Map.of("error", "Code already exists")
