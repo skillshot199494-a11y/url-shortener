@@ -1,10 +1,10 @@
 package ru.kot9.urlshortener;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 
 @RestController
@@ -15,16 +15,32 @@ public class UrlController {
         private final Map<String, Integer> clicks = new HashMap<>();
 
         @PostMapping
-        public Map<String, String> createShortUrl(@RequestBody CreateShortUrlRequest request) {
+        public ResponseEntity<Map<String, String>> createShortUrl(@RequestBody CreateShortUrlRequest request) {
+            String originalUrl = request.originalUrl();
+
+            if (originalUrl == null || originalUrl.isBlank()) {
+                return ResponseEntity.badRequest().body(
+                        Map.of("error", "Original URL is required")
+                );
+            }
+
+            if (!originalUrl.startsWith("http://") && !originalUrl.startsWith("https://")) {
+                return ResponseEntity.badRequest().body(
+                        Map.of("error", "Original URL must start with http:// or https://")
+                );
+            }
+
             String code = UUID.randomUUID().toString().substring(0, 6);
 
-            links.put(code, request.originalUrl());
+            links.put(code, originalUrl);
             clicks.put(code, 0);
 
-            return Map.of(
-                    "code", code,
-                    "shortUrl", "http://localhost:8080/api/links/" + code,
-                    "originalUrl", request.originalUrl()
+            return ResponseEntity.ok(
+                    Map.of(
+                            "code", code,
+                            "shortUrl", "http://localhost:8080/api/links/" + code,
+                            "originalUrl", originalUrl
+                    )
             );
         }
 
