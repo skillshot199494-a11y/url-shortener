@@ -8,8 +8,7 @@ import java.util.UUID;
 
 @Service
 public class UrlService {
-    private final Map<String, String> links = new HashMap<>();
-    private final Map<String, Integer> clicks = new HashMap<>();
+    private final Map<String, ShortLink> links = new HashMap<>();
 
     public Map<String, String> createShortUrl(CreateShortUrlRequest request) {
         String originalUrl = request.originalUrl();
@@ -39,8 +38,7 @@ public class UrlService {
             return Map.of("error", "Code already exists");
         }
 
-        links.put(code, originalUrl);
-        clicks.put(code, 0);
+        links.put(code, new ShortLink(code, originalUrl));
 
         return Map.of(
                 "code", code,
@@ -50,24 +48,34 @@ public class UrlService {
     }
 
     public String getOriginalUrl(String code) {
-        return links.get(code);
+        ShortLink shortLink = links.get(code);
+
+        if (shortLink == null) {
+            return null;
+        }
+
+        return shortLink.getOriginalUrl();
     }
 
     public void incrementClicks(String code) {
-        clicks.put(code, clicks.getOrDefault(code, 0) + 1);
+        ShortLink shortLink = links.get(code);
+
+        if (shortLink != null) {
+            shortLink.incrementClicks();
+        }
     }
 
     public Map<String, Object> getStats(String code) {
-        String originalUrl = links.get(code);
+        ShortLink shortLink = links.get(code);
 
-        if (originalUrl == null) {
+        if (shortLink == null) {
             return  Map.of("error", "Link not found");
         }
 
         return Map.of(
                 "code", code,
-                "originalUrl", originalUrl,
-                "clicks", clicks.getOrDefault(code, 0)
+                "originalUrl", shortLink.getOriginalUrl(),
+                "clicks", shortLink.getClicks()
         );
     }
 }
